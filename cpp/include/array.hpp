@@ -8,7 +8,7 @@ using namespace std;
 // Любое значение хранится как строка, поэтому в массив можно
 // положить и числа (10, -5), и слова (a, b, abc).
 class Array : public Sequence {
-    string* data;   // буфер с элементами
+    string* data{nullptr};   // буфер с элементами
     int size{0};   // сколько элементов занято
     int capacity{4};   // сколько мест выделено
 

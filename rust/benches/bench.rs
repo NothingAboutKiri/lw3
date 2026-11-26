@@ -31,7 +31,7 @@ fn measure(name: &str, n: usize, mut run: impl FnMut()) {
     #[allow(clippy::cast_precision_loss)]
     let per_op = median.as_nanos() as f64 / n as f64;
     println!(
-        "{name:<28} {n:>7} {:>12.1} us {per_op:>10.1} ns/op  ({} runs)",
+        "{name:<28} {n:>7} {:>12.1} us {per_op:>10.1} ns/element  ({} runs)",
         median.as_secs_f64() * 1e6,
         times.len()
     );

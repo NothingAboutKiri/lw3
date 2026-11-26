@@ -1,0 +1,37 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;background:white;color:#151515}main{width:1100px;border:1px solid #b7b7b7}header{padding:20px 26px 16px;border-bottom:1px solid #b7b7b7;font:24px 'Segoe UI',sans-serif}small{display:block;margin-top:8px;font-size:17px;color:#555}pre{margin:0;padding:20px 26px;white-space:pre-wrap;overflow-wrap:anywhere;font:22px/1.35 Consolas,monospace}.cmd{background:#f2f3f4;font-size:20px;border-bottom:1px solid #ccc}</style><main><header>Сохранение и загрузка контейнеров · Rust</header><pre class="cmd">./rust/target/debug/lab3_demo.exe data-rust</pre><pre>Array (4): [10, 15, 20, 30]
+  bin -&gt; data-rust\Array.bin -&gt; [10, 15, 20, 30]  OK
+  json -&gt; data-rust\Array.json -&gt; [10, 15, 20, 30]  OK
+SinglyList (3): [a, b, c]
+  bin -&gt; data-rust\SinglyList.bin -&gt; [a, b, c]  OK
+  json -&gt; data-rust\SinglyList.json -&gt; [a, b, c]  OK
+DoublyList (3): [x, y, z]
+  bin -&gt; data-rust\DoublyList.bin -&gt; [x, y, z]  OK
+  json -&gt; data-rust\DoublyList.json -&gt; [x, y, z]  OK
+Stack (3): [3, 2, 1]
+  bin -&gt; data-rust\Stack.bin -&gt; [3, 2, 1]  OK
+  json -&gt; data-rust\Stack.json -&gt; [3, 2, 1]  OK
+Queue (3): [first, second, third]
+  bin -&gt; data-rust\Queue.bin -&gt; [first, second, third]  OK
+  json -&gt; data-rust\Queue.json -&gt; [first, second, third]  OK
+RBTree (6): 20(B) 10(B) 5(R) 15(R) 30(B) 25(R)
+  bin -&gt; data-rust\RBTree.bin -&gt; 20(B) 10(B) 5(R) 15(R) 30(B) 25(R)  OK
+  json -&gt; data-rust\RBTree.json -&gt; 20(B) 10(B) 5(R) 15(R) 30(B) 25(R)  OK
+ChainHashTable (3): {apple: 1, pear: 2, plum: 3}
+  bin -&gt; data-rust\ChainHashTable.bin -&gt; {apple: 1, pear: 2, plum: 3}  OK
+  json -&gt; data-rust\ChainHashTable.json -&gt; {apple: 1, pear: 2, plum: 3}  OK
+OpenHashTable/linear (3): {apple: 1, pear: 2, plum: 3}
+  bin -&gt; data-rust\OpenHashTable_linear.bin -&gt; {apple: 1, pear: 2, plum: 3}  OK
+  json -&gt; data-rust\OpenHashTable_linear.json -&gt; {apple: 1, pear: 2, plum: 3}  OK
+OpenHashTable/double (3): {apple: 1, pear: 2, plum: 3}
+  bin -&gt; data-rust\OpenHashTable_double.bin -&gt; {apple: 1, pear: 2, plum: 3}  OK
+  json -&gt; data-rust\OpenHashTable_double.json -&gt; {apple: 1, pear: 2, plum: 3}  OK
+
+RBTree:
+20(B)
+|-- L: 10(B)
+|   |-- L: 5(R)
+|   `-- R: 15(R)
+`-- R: 30(B)
+    `-- L: 25(R)
+valid: yes
+</pre></main></html>

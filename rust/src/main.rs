@@ -34,6 +34,43 @@ fn check<T: Container>(item: &T, empty: impl Fn() -> T, dir: &Path, show: impl F
     }
 }
 
+fn show(v: Option<String>) -> String {
+    v.unwrap_or_else(|| "(нет)".to_string())
+}
+
+// Все операции списков: 4 способа добавления, 4 способа удаления, удаление по значению, чтение и поиск
+macro_rules! demo_list {
+    ($l:expr, $name:expr) => {{
+        let l = &mut $l;
+        println!("{}:", $name);
+        l.push_back("b");
+        l.push_front("a");
+        l.push_back("d");
+        l.insert_before("d", "c");
+        l.insert_after("d", "e");
+        l.insert_after("e", "f");
+        println!(
+            "  push_front a, push_back b d, insert_before d c, insert_after d e, e f -> {}",
+            dump_seq(l)
+        );
+        let a = show(l.pop_front());
+        let b = show(l.pop_back());
+        let c = show(l.remove_after("c"));
+        let d = show(l.remove_before("c"));
+        println!("  pop_front -> {a}, pop_back -> {b}, remove_after c -> {c}, remove_before c -> {d}");
+        l.push_back("x");
+        l.remove("c");
+        println!(
+            "  push_back x, remove c -> {}; get(0) -> {}, front -> {}, back -> {}, contains x -> {}",
+            dump_seq(l),
+            show(l.get(0)),
+            show(l.front()),
+            show(l.back()),
+            if l.contains("x") { "yes" } else { "no" }
+        );
+    }};
+}
+
 fn main() {
     let dir = std::env::args()
         .nth(1)
@@ -105,4 +142,7 @@ fn main() {
         tree.diagram(),
         if tree.is_valid() { "yes" } else { "no" }
     );
+    println!();
+    demo_list!(SinglyList::new(), "SinglyList");
+    demo_list!(DoublyList::new(), "DoublyList");
 }

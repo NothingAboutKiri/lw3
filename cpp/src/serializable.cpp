@@ -24,6 +24,11 @@ void Serializable::save_file(const std::string& path, Format format) const {
         throw std::runtime_error("cannot open " + path + " for writing");
     }
     save(out, format);
+    out.flush();
+    out.close();
+    if (!out) {
+        throw std::runtime_error("cannot write " + path);
+    }
 }
 
 void Serializable::load_file(const std::string& path, Format format) {

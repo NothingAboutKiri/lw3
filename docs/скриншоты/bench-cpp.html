@@ -1,0 +1,27 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;background:white;color:#151515}main{width:1100px;border:1px solid #b7b7b7}header{padding:20px 26px 16px;border-bottom:1px solid #b7b7b7;font:24px 'Segoe UI',sans-serif}small{display:block;margin-top:8px;font-size:17px;color:#555}pre{margin:0;padding:20px 26px;white-space:pre-wrap;overflow-wrap:anywhere;font:22px/1.35 Consolas,monospace}.cmd{background:#f2f3f4;font-size:20px;border-bottom:1px solid #ccc}</style><main><header>Google Benchmark · C++<small>Выбранные операции · полные параметры запуска сохранены в журнале</small></header><pre class="cmd">./build-release/bench --benchmark_min_time=0.02s</pre><pre>***WARNING*** Library was built as DEBUG. Timings may be affected.
+------------------------------------------------------------------------
+Benchmark                              Time             CPU   Iterations
+------------------------------------------------------------------------
+BM_ArrayPushBack/100                5048 ns         5045 ns         6156
+BM_ArrayPushBack/1000              37900 ns        37909 ns          652
+BM_ArrayPushBack/10000           2165133 ns      2165274 ns           12
+BM_ArrayPushBack/100000         21282591 ns     21282933 ns            1
+BM_ArrayPushBack_BigO             212.84 N        212.85 N    
+BM_ArrayPushBack_RMS                   2 %             2 %    
+BM_ArrayInsertFront/100           101057 ns       101071 ns          359
+BM_ArrayInsertFront/1000         9339642 ns      9340336 ns            4
+BM_ArrayInsertFront/10000      746887365 ns    746891959 ns            1
+BM_ArrayInsertFront_BigO            7.47 N^2        7.47 N^2  
+BM_ArrayInsertFront_RMS                0 %             0 %    
+BM_SinglyListPushFront/100          4976 ns         4976 ns         5762
+BM_SinglyListPushFront/1000        47344 ns        47349 ns          674
+BM_SinglyListPushFront/10000      452309 ns       451780 ns           56
+BM_SinglyListPushFront/100000    4765221 ns      4766242 ns            5
+BM_SinglyListPushFront_BigO        47.63 N         47.64 N    
+BM_SinglyListPushFront_RMS             1 %             1 %    
+BM_RBTreeInsert/100                70683 ns        70694 ns          424
+BM_RBTreeInsert/1000             1368160 ns      1368370 ns           20
+BM_RBTreeInsert/10000           16378754 ns     16378590 ns            2
+BM_RBTreeInsert/100000         371978242 ns    371977627 ns            1
+BM_RBTreeInsert_BigO                0.04 N^2        0.04 N^2  
+BM_RBTreeInsert_RMS                    7 %             7 %</pre></main></html>

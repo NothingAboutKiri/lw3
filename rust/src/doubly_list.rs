@@ -137,6 +137,20 @@ impl DoublyList {
         Some(self.unlink(tail))
     }
 
+    // Удалить узел после key
+    pub fn remove_after(&mut self, key: &str) -> Option<String> {
+        let current = self.find(key)?;
+        let next = self.node(current).next?; // key в хвосте
+        Some(self.unlink(next))
+    }
+
+    // Удалить узел перед key
+    pub fn remove_before(&mut self, key: &str) -> Option<String> {
+        let current = self.find(key)?;
+        let prev = self.node(current).prev?; // key в голове
+        Some(self.unlink(prev))
+    }
+
     pub fn remove(&mut self, key: &str) -> bool {
         match self.find(key) {
             Some(i) => {
@@ -160,6 +174,16 @@ impl DoublyList {
 
     pub fn contains(&self, key: &str) -> bool {
         self.find(key).is_some()
+    }
+
+    pub fn front(&self) -> Option<String> {
+        let head = self.head?;
+        Some(self.node(head).value.clone())
+    }
+
+    pub fn back(&self) -> Option<String> {
+        let tail = self.tail?;
+        Some(self.node(tail).value.clone())
     }
 
     pub fn values(&self) -> Vec<String> {

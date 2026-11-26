@@ -1,0 +1,227 @@
+Running main() from ./googletest/src/gtest_main.cc
+[==========] Running 88 tests from 15 test suites.
+[----------] Global test environment set-up.
+[----------] 4 tests from ArrayTests
+[ RUN      ] ArrayTests.PushBackAndGet
+[       OK ] ArrayTests.PushBackAndGet (0 ms)
+[ RUN      ] ArrayTests.InsertAtBeginMiddleEnd
+[       OK ] ArrayTests.InsertAtBeginMiddleEnd (0 ms)
+[ RUN      ] ArrayTests.SetAndErase
+[       OK ] ArrayTests.SetAndErase (0 ms)
+[ RUN      ] ArrayTests.CopyMoveClearAndGrow
+[       OK ] ArrayTests.CopyMoveClearAndGrow (0 ms)
+[----------] 4 tests from ArrayTests (0 ms total)
+
+[----------] 5 tests from SinglyListTests
+[ RUN      ] SinglyListTests.PushFrontBack
+[       OK ] SinglyListTests.PushFrontBack (0 ms)
+[ RUN      ] SinglyListTests.InsertAfterBefore
+[       OK ] SinglyListTests.InsertAfterBefore (0 ms)
+[ RUN      ] SinglyListTests.PopFrontBack
+[       OK ] SinglyListTests.PopFrontBack (0 ms)
+[ RUN      ] SinglyListTests.RemoveContainsGetClear
+[       OK ] SinglyListTests.RemoveContainsGetClear (0 ms)
+[ RUN      ] SinglyListTests.RemoveBeforeAfterBack
+[       OK ] SinglyListTests.RemoveBeforeAfterBack (1 ms)
+[----------] 5 tests from SinglyListTests (2 ms total)
+
+[----------] 5 tests from DoublyListTests
+[ RUN      ] DoublyListTests.PushAndValues
+[       OK ] DoublyListTests.PushAndValues (0 ms)
+[ RUN      ] DoublyListTests.InsertAfterBefore
+[       OK ] DoublyListTests.InsertAfterBefore (0 ms)
+[ RUN      ] DoublyListTests.PopRemoveGet
+[       OK ] DoublyListTests.PopRemoveGet (0 ms)
+[ RUN      ] DoublyListTests.Clear
+[       OK ] DoublyListTests.Clear (0 ms)
+[ RUN      ] DoublyListTests.RemoveBeforeAfterFrontBack
+[       OK ] DoublyListTests.RemoveBeforeAfterFrontBack (0 ms)
+[----------] 5 tests from DoublyListTests (0 ms total)
+
+[----------] 2 tests from StackQueueTests
+[ RUN      ] StackQueueTests.StackIsLifo
+[       OK ] StackQueueTests.StackIsLifo (0 ms)
+[ RUN      ] StackQueueTests.QueueIsFifo
+[       OK ] StackQueueTests.QueueIsFifo (0 ms)
+[----------] 2 tests from StackQueueTests (0 ms total)
+
+[----------] 5 tests from RBTreeTests
+[ RUN      ] RBTreeTests.InsertBalancesLikeLab1
+[       OK ] RBTreeTests.InsertBalancesLikeLab1 (0 ms)
+[ RUN      ] RBTreeTests.SearchMinMaxNextPrev
+[       OK ] RBTreeTests.SearchMinMaxNextPrev (0 ms)
+[ RUN      ] RBTreeTests.EraseAllCases
+[       OK ] RBTreeTests.EraseAllCases (0 ms)
+[ RUN      ] RBTreeTests.StaysValidUnderRandomOps
+[       OK ] RBTreeTests.StaysValidUnderRandomOps (7 ms)
+[ RUN      ] RBTreeTests.OrderingAndDiagram
+[       OK ] RBTreeTests.OrderingAndDiagram (0 ms)
+[----------] 5 tests from RBTreeTests (7 ms total)
+
+[----------] 4 tests from HashTableTests
+[ RUN      ] HashTableTests.HashFunction
+[       OK ] HashTableTests.HashFunction (0 ms)
+[ RUN      ] HashTableTests.ChainSpecifics
+[       OK ] HashTableTests.ChainSpecifics (0 ms)
+[ RUN      ] HashTableTests.OpenAddressingTombstones
+[       OK ] HashTableTests.OpenAddressingTombstones (0 ms)
+[ RUN      ] HashTableTests.OpenHelpersAndCopies
+[       OK ] HashTableTests.OpenHelpersAndCopies (0 ms)
+[----------] 4 tests from HashTableTests (0 ms total)
+
+[----------] 4 tests from SerializationTests
+[ RUN      ] SerializationTests.TextFormatIsLab1Json
+[       OK ] SerializationTests.TextFormatIsLab1Json (4 ms)
+[ RUN      ] SerializationTests.JsonParsingLikeLab1
+[       OK ] SerializationTests.JsonParsingLikeLab1 (1 ms)
+[ RUN      ] SerializationTests.FilesRoundtrip
+[       OK ] SerializationTests.FilesRoundtrip (31 ms)
+[ RUN      ] SerializationTests.RejectsBadBinary
+[       OK ] SerializationTests.RejectsBadBinary (1 ms)
+[----------] 4 tests from SerializationTests (39 ms total)
+
+[----------] 5 tests from RegressionTests
+[ RUN      ] RegressionTests.EmptyTreeKeyRoundtrip
+[       OK ] RegressionTests.EmptyTreeKeyRoundtrip (0 ms)
+[ RUN      ] RegressionTests.StrictJsonGrammarAndUnicode
+[       OK ] RegressionTests.StrictJsonGrammarAndUnicode (0 ms)
+[ RUN      ] RegressionTests.BinaryWriterLimit
+[       OK ] RegressionTests.BinaryWriterLimit (117 ms)
+[ RUN      ] RegressionTests.WriteFailureIsReported
+[       OK ] RegressionTests.WriteFailureIsReported (0 ms)
+[ RUN      ] RegressionTests.StringBoundariesSurviveRoundtrip
+[       OK ] RegressionTests.StringBoundariesSurviveRoundtrip (0 ms)
+[----------] 5 tests from RegressionTests (118 ms total)
+
+[----------] 3 tests from HashTableTests/HashTableTests_PutGetRemove
+[ RUN      ] HashTableTests/HashTableTests_PutGetRemove.Run/0
+[       OK ] HashTableTests/HashTableTests_PutGetRemove.Run/0 (0 ms)
+[ RUN      ] HashTableTests/HashTableTests_PutGetRemove.Run/1
+[       OK ] HashTableTests/HashTableTests_PutGetRemove.Run/1 (0 ms)
+[ RUN      ] HashTableTests/HashTableTests_PutGetRemove.Run/2
+[       OK ] HashTableTests/HashTableTests_PutGetRemove.Run/2 (0 ms)
+[----------] 3 tests from HashTableTests/HashTableTests_PutGetRemove (0 ms total)
+
+[----------] 3 tests from HashTableTests/HashTableTests_GrowsAndKeepsAllKeys
+[ RUN      ] HashTableTests/HashTableTests_GrowsAndKeepsAllKeys.Run/0
+[       OK ] HashTableTests/HashTableTests_GrowsAndKeepsAllKeys.Run/0 (4 ms)
+[ RUN      ] HashTableTests/HashTableTests_GrowsAndKeepsAllKeys.Run/1
+[       OK ] HashTableTests/HashTableTests_GrowsAndKeepsAllKeys.Run/1 (5 ms)
+[ RUN      ] HashTableTests/HashTableTests_GrowsAndKeepsAllKeys.Run/2
+[       OK ] HashTableTests/HashTableTests_GrowsAndKeepsAllKeys.Run/2 (3 ms)
+[----------] 3 tests from HashTableTests/HashTableTests_GrowsAndKeepsAllKeys (14 ms total)
+
+[----------] 18 tests from SerializationTests/SerializationTests_Roundtrip
+[ RUN      ] SerializationTests/SerializationTests_Roundtrip.Run/0
+[       OK ] SerializationTests/SerializationTests_Roundtrip.Run/0 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_Roundtrip.Run/1
+[       OK ] SerializationTests/SerializationTests_Roundtrip.Run/1 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_Roundtrip.Run/2
+[       OK ] SerializationTests/SerializationTests_Roundtrip.Run/2 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_Roundtrip.Run/3
+[       OK ] SerializationTests/SerializationTests_Roundtrip.Run/3 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_Roundtrip.Run/4
+[       OK ] SerializationTests/SerializationTests_Roundtrip.Run/4 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_Roundtrip.Run/5
+[       OK ] SerializationTests/SerializationTests_Roundtrip.Run/5 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_Roundtrip.Run/6
+[       OK ] SerializationTests/SerializationTests_Roundtrip.Run/6 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_Roundtrip.Run/7
+[       OK ] SerializationTests/SerializationTests_Roundtrip.Run/7 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_Roundtrip.Run/8
+[       OK ] SerializationTests/SerializationTests_Roundtrip.Run/8 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_Roundtrip.Run/9
+[       OK ] SerializationTests/SerializationTests_Roundtrip.Run/9 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_Roundtrip.Run/10
+[       OK ] SerializationTests/SerializationTests_Roundtrip.Run/10 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_Roundtrip.Run/11
+[       OK ] SerializationTests/SerializationTests_Roundtrip.Run/11 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_Roundtrip.Run/12
+[       OK ] SerializationTests/SerializationTests_Roundtrip.Run/12 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_Roundtrip.Run/13
+[       OK ] SerializationTests/SerializationTests_Roundtrip.Run/13 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_Roundtrip.Run/14
+[       OK ] SerializationTests/SerializationTests_Roundtrip.Run/14 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_Roundtrip.Run/15
+[       OK ] SerializationTests/SerializationTests_Roundtrip.Run/15 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_Roundtrip.Run/16
+[       OK ] SerializationTests/SerializationTests_Roundtrip.Run/16 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_Roundtrip.Run/17
+[       OK ] SerializationTests/SerializationTests_Roundtrip.Run/17 (0 ms)
+[----------] 18 tests from SerializationTests/SerializationTests_Roundtrip (0 ms total)
+
+[----------] 9 tests from SerializationTests/SerializationTests_EmptyContainer
+[ RUN      ] SerializationTests/SerializationTests_EmptyContainer.Run/0
+[       OK ] SerializationTests/SerializationTests_EmptyContainer.Run/0 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_EmptyContainer.Run/1
+[       OK ] SerializationTests/SerializationTests_EmptyContainer.Run/1 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_EmptyContainer.Run/2
+[       OK ] SerializationTests/SerializationTests_EmptyContainer.Run/2 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_EmptyContainer.Run/3
+[       OK ] SerializationTests/SerializationTests_EmptyContainer.Run/3 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_EmptyContainer.Run/4
+[       OK ] SerializationTests/SerializationTests_EmptyContainer.Run/4 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_EmptyContainer.Run/5
+[       OK ] SerializationTests/SerializationTests_EmptyContainer.Run/5 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_EmptyContainer.Run/6
+[       OK ] SerializationTests/SerializationTests_EmptyContainer.Run/6 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_EmptyContainer.Run/7
+[       OK ] SerializationTests/SerializationTests_EmptyContainer.Run/7 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_EmptyContainer.Run/8
+[       OK ] SerializationTests/SerializationTests_EmptyContainer.Run/8 (0 ms)
+[----------] 9 tests from SerializationTests/SerializationTests_EmptyContainer (0 ms total)
+
+[----------] 13 tests from SerializationTests/SerializationTests_RejectsBadJson
+[ RUN      ] SerializationTests/SerializationTests_RejectsBadJson.Run/0
+[       OK ] SerializationTests/SerializationTests_RejectsBadJson.Run/0 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_RejectsBadJson.Run/1
+[       OK ] SerializationTests/SerializationTests_RejectsBadJson.Run/1 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_RejectsBadJson.Run/2
+[       OK ] SerializationTests/SerializationTests_RejectsBadJson.Run/2 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_RejectsBadJson.Run/3
+[       OK ] SerializationTests/SerializationTests_RejectsBadJson.Run/3 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_RejectsBadJson.Run/4
+[       OK ] SerializationTests/SerializationTests_RejectsBadJson.Run/4 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_RejectsBadJson.Run/5
+[       OK ] SerializationTests/SerializationTests_RejectsBadJson.Run/5 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_RejectsBadJson.Run/6
+[       OK ] SerializationTests/SerializationTests_RejectsBadJson.Run/6 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_RejectsBadJson.Run/7
+[       OK ] SerializationTests/SerializationTests_RejectsBadJson.Run/7 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_RejectsBadJson.Run/8
+[       OK ] SerializationTests/SerializationTests_RejectsBadJson.Run/8 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_RejectsBadJson.Run/9
+[       OK ] SerializationTests/SerializationTests_RejectsBadJson.Run/9 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_RejectsBadJson.Run/10
+[       OK ] SerializationTests/SerializationTests_RejectsBadJson.Run/10 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_RejectsBadJson.Run/11
+[       OK ] SerializationTests/SerializationTests_RejectsBadJson.Run/11 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_RejectsBadJson.Run/12
+[       OK ] SerializationTests/SerializationTests_RejectsBadJson.Run/12 (0 ms)
+[----------] 13 tests from SerializationTests/SerializationTests_RejectsBadJson (0 ms total)
+
+[----------] 5 tests from SerializationTests/SerializationTests_RejectsBadTree
+[ RUN      ] SerializationTests/SerializationTests_RejectsBadTree.Run/0
+[       OK ] SerializationTests/SerializationTests_RejectsBadTree.Run/0 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_RejectsBadTree.Run/1
+[       OK ] SerializationTests/SerializationTests_RejectsBadTree.Run/1 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_RejectsBadTree.Run/2
+[       OK ] SerializationTests/SerializationTests_RejectsBadTree.Run/2 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_RejectsBadTree.Run/3
+[       OK ] SerializationTests/SerializationTests_RejectsBadTree.Run/3 (0 ms)
+[ RUN      ] SerializationTests/SerializationTests_RejectsBadTree.Run/4
+[       OK ] SerializationTests/SerializationTests_RejectsBadTree.Run/4 (0 ms)
+[----------] 5 tests from SerializationTests/SerializationTests_RejectsBadTree (0 ms total)
+
+[----------] 3 tests from RegressionTests/RegressionTests_TruncatedHashPreservesContent
+[ RUN      ] RegressionTests/RegressionTests_TruncatedHashPreservesContent.Run/0
+[       OK ] RegressionTests/RegressionTests_TruncatedHashPreservesContent.Run/0 (0 ms)
+[ RUN      ] RegressionTests/RegressionTests_TruncatedHashPreservesContent.Run/1
+[       OK ] RegressionTests/RegressionTests_TruncatedHashPreservesContent.Run/1 (0 ms)
+[ RUN      ] RegressionTests/RegressionTests_TruncatedHashPreservesContent.Run/2
+[       OK ] RegressionTests/RegressionTests_TruncatedHashPreservesContent.Run/2 (0 ms)
+[----------] 3 tests from RegressionTests/RegressionTests_TruncatedHashPreservesContent (2 ms total)
+
+[----------] Global test environment tear-down
+[==========] 88 tests from 15 test suites ran. (189 ms total)
+[  PASSED  ] 88 tests.

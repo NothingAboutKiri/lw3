@@ -18,10 +18,11 @@ pub fn read_u32(input: &mut dyn Read) -> Result<u32, LoadError> {
 }
 
 pub fn write_string(out: &mut dyn Write, value: &str) -> io::Result<()> {
-    write_u32(
-        out,
-        u32::try_from(value.len()).map_err(|_| io::Error::other("string too long"))?,
-    )?;
+    let len = u32::try_from(value.len()).map_err(|_| io::Error::other("string too long"))?;
+    if len > MAX_STRING {
+        return Err(io::Error::other("string too long"));
+    }
+    write_u32(out, len)?;
     out.write_all(value.as_bytes())
 }
 
@@ -126,6 +127,14 @@ impl Parser {
         Some(c)
     }
 
+    fn read_hex4(&mut self) -> Option<u32> {
+        let mut code = 0;
+        for _ in 0..4 {
+            code = code * 16 + self.next()?.to_digit(16)?;
+        }
+        Some(code)
+    }
+
     // Строка в кавычках с escape-последовательностями
     fn read_string(&mut self) -> Option<String> {
         if !self.expect('"') {
@@ -136,6 +145,9 @@ impl Parser {
             let c = self.next()?;
             if c == '"' {
                 return Some(out);
+            }
+            if c < ' ' {
+                return None;
             }
             if c != '\\' {
                 out.push(c);
@@ -151,9 +163,16 @@ impl Parser {
                 'b' => out.push('\u{8}'),
                 'f' => out.push('\u{c}'),
                 'u' => {
-                    let mut code = 0u32;
-                    for _ in 0..4 {
-                        code = code * 16 + self.next()?.to_digit(16)?;
+                    let mut code = self.read_hex4()?;
+                    if (0xD800..=0xDBFF).contains(&code) {
+                        if self.next()? != '\\' || self.next()? != 'u' {
+                            return None;
+                        }
+                        let low = self.read_hex4()?;
+                        if !(0xDC00..=0xDFFF).contains(&low) {
+                            return None;
+                        }
+                        code = 0x10000 + (code - 0xD800) * 0x400 + low - 0xDC00;
                     }
                     out.push(char::from_u32(code)?);
                 }
@@ -175,11 +194,7 @@ impl Parser {
             out.push(self.chars[self.pos]);
             self.pos += 1;
         }
-        if out.is_empty() {
-            None
-        } else {
-            Some(out)
-        }
+        valid_json_number(&out).then_some(out)
     }
 
     // Весь файл: { "имя": [значения], ... }
@@ -222,6 +237,45 @@ impl Parser {
         }
         Some(result)
     }
+}
+
+// Числа без кавычек сохраняют совместимость с форматом ЛР №1.
+fn valid_json_number(text: &str) -> bool {
+    let bytes = text.as_bytes();
+    let mut pos = usize::from(bytes.first() == Some(&b'-'));
+    match bytes.get(pos) {
+        Some(b'0') => pos += 1,
+        Some(b'1'..=b'9') => {
+            while bytes.get(pos).is_some_and(u8::is_ascii_digit) {
+                pos += 1;
+            }
+        }
+        _ => return false,
+    }
+    if bytes.get(pos) == Some(&b'.') {
+        pos += 1;
+        let start = pos;
+        while bytes.get(pos).is_some_and(u8::is_ascii_digit) {
+            pos += 1;
+        }
+        if pos == start {
+            return false;
+        }
+    }
+    if matches!(bytes.get(pos), Some(b'e' | b'E')) {
+        pos += 1;
+        if matches!(bytes.get(pos), Some(b'+' | b'-')) {
+            pos += 1;
+        }
+        let start = pos;
+        while bytes.get(pos).is_some_and(u8::is_ascii_digit) {
+            pos += 1;
+        }
+        if pos == start {
+            return false;
+        }
+    }
+    pos == bytes.len()
 }
 
 pub fn write_json(out: &mut dyn Write, type_name: &str, values: &[String]) -> io::Result<()> {

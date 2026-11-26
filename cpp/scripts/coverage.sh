@@ -16,4 +16,4 @@ gcovr -r . build-cov/CMakeFiles/lab3_core.dir/src \
     build-cov/CMakeFiles/tests_boost.dir/tests \
     build-cov/CMakeFiles/tests_gtest.dir/tests \
     build-cov/CMakeFiles/tests_catch2.dir/tests \
-    --filter src/ --filter include/ --html --html-title 'ЛР3: покрытие C++' -o coverage/index.html --print-summary
+    --filter src/ --filter include/ --html --html-title 'ЛР3: покрытие C++' -o coverage/index.html --json-summary coverage/summary.json --print-summary | tee coverage/summary.txt

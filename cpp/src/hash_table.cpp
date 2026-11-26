@@ -26,10 +26,14 @@ void HashTable::save_binary(std::ostream& out) const {
 
 void HashTable::load_binary(std::istream& in) {
     const std::uint32_t count = codec::read_binary_header(in, type_name());
-    clear();
+    Array flat;
     for (std::uint32_t i = 0; i < count; i++) {
-        const std::string key = codec::read_string(in);
-        put(key, codec::read_string(in));
+        flat.push_back(codec::read_string(in));
+        flat.push_back(codec::read_string(in));
+    }
+    clear();
+    for (int i = 0; i < flat.length(); i += 2) {
+        put(flat.at(i), flat.at(i + 1));
     }
 }
 

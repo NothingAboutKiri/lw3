@@ -1,6 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 #include <catch2/generators/catch_generators_range.hpp>
+#include "codec.hpp"
 #include <cstdio>
 #include <sstream>
 #include <stdexcept>
@@ -159,6 +160,37 @@ TEST_CASE("RemoveContainsGetClear", "[SinglyList]") {
     CHECK(join(l) == "z");
 }
 
+TEST_CASE("RemoveBeforeAfterBack", "[SinglyList]") {
+    SinglyList l;
+    std::string v;
+    CHECK_FALSE(l.remove_after("a", v));
+    CHECK_FALSE(l.remove_before("a", v));
+    CHECK_FALSE(l.back(v));
+    for (const char* x : {"a", "b", "c", "d", "e"}) l.push_back(x);
+    CHECK(l.back(v));
+    CHECK(v == "e");
+    CHECK(l.remove_after("b", v));
+    CHECK(v == "c");
+    CHECK(l.remove_after("d", v));
+    CHECK(v == "e");
+    CHECK(l.back(v));
+    CHECK(v == "d");
+    CHECK_FALSE(l.remove_after("d", v));
+    CHECK_FALSE(l.remove_after("zzz", v));
+    CHECK(l.remove_before("b", v));
+    CHECK(v == "a");
+    CHECK_FALSE(l.remove_before("b", v));
+    l.push_back("x");
+    l.push_back("y");
+    CHECK(l.remove_before("y", v));
+    CHECK(v == "x");
+    CHECK_FALSE(l.remove_before("zzz", v));
+    CHECK(join(l) == "b d y");
+    CHECK(l.length() == 3);
+    l.push_back("tail");
+    CHECK(join(l) == "b d y tail");
+}
+
 TEST_CASE("PushAndValues", "[DoublyList]") {
     DoublyList l;
     l.push_back("b");
@@ -227,6 +259,39 @@ TEST_CASE("Clear", "[DoublyList]") {
     CHECK(join(l) == "");
     l.push_back("again");
     CHECK(l.length() == 1);
+}
+
+TEST_CASE("RemoveBeforeAfterFrontBack", "[DoublyList]") {
+    DoublyList l;
+    std::string v;
+    CHECK_FALSE(l.remove_after("a", v));
+    CHECK_FALSE(l.remove_before("a", v));
+    CHECK_FALSE(l.front(v));
+    CHECK_FALSE(l.back(v));
+    for (const char* x : {"a", "b", "c", "d", "e"}) l.push_back(x);
+    CHECK(l.front(v));
+    CHECK(v == "a");
+    CHECK(l.back(v));
+    CHECK(v == "e");
+    CHECK(l.remove_after("b", v));
+    CHECK(v == "c");
+    CHECK(l.remove_before("b", v));
+    CHECK(v == "a");
+    CHECK(l.remove_after("d", v));
+    CHECK(v == "e");
+    CHECK(l.remove_before("d", v));
+    CHECK(v == "b");
+    CHECK_FALSE(l.remove_before("d", v));
+    CHECK_FALSE(l.remove_after("d", v));
+    CHECK_FALSE(l.remove_after("zzz", v));
+    CHECK_FALSE(l.remove_before("zzz", v));
+    CHECK(join(l) == "d");
+    l.push_front("first");
+    l.push_back("last");
+    CHECK(l.front(v));
+    CHECK(v == "first");
+    CHECK(l.back(v));
+    CHECK(v == "last");
 }
 
 TEST_CASE("StackIsLifo", "[StackQueue]") {
@@ -638,4 +703,83 @@ TEST_CASE("RejectsBadBinary", "[Serialization]") {
     ChainHashTable h;
     std::stringstream odd("{\"ChainHashTable\": [\"key\"]}");
     CHECK_THROWS_AS(h.load(odd, Format::Text), std::runtime_error);
+}
+
+TEST_CASE("TruncatedHashPreservesContent", "[Regression]") {
+    const TableKind param = GENERATE(Catch::Generators::from_range(table_kinds()));
+    auto source = param.make();
+    source->put("new", "value");
+    std::stringstream encoded;
+    source->save_binary(encoded);
+    const std::string bytes = encoded.str();
+    for (std::size_t cut = 0; cut < bytes.size(); ++cut) {
+        auto target = param.make();
+        target->put("old", "kept");
+        std::stringstream broken(bytes.substr(0, cut));
+        CHECK_THROWS_AS(target->load_binary(broken), std::runtime_error);
+        CHECK(target->length() == 1);
+        CHECK(target->get("old").value_or("missing") == "kept");
+    }
+}
+
+TEST_CASE("EmptyTreeKeyRoundtrip", "[Regression]") {
+    RBTree tree;
+    CHECK(tree.insert(""));
+    tree.insert("with space");
+    for (Format f : {Format::Binary, Format::Text}) {
+        RBTree loaded;
+        roundtrip(tree, loaded, f);
+        CHECK(loaded.is_valid());
+        CHECK(text_of(tree) == text_of(loaded));
+    }
+}
+
+TEST_CASE("StrictJsonGrammarAndUnicode", "[Regression]") {
+    Array a;
+    for (const std::string& token : {"garbage", "NaN", "+1", "01", "1.", "1e", "--1"}) {
+        std::stringstream bad("{\"Array\": [" + token + "]}");
+        CHECK_THROWS_AS(a.load_text(bad), std::runtime_error);
+    }
+    std::stringstream control("{\"Array\": [\"a\nb\"]}");
+    CHECK_THROWS_AS(a.load_text(control), std::runtime_error);
+    std::stringstream good("{\"Array\": [\"\\ud83d\\ude00\", -1.2e+3, 0]}");
+    a.load_text(good);
+    CHECK(a.at(0) == "\xF0\x9F\x98\x80");
+    CHECK(a.at(1) == ("-1.2e+3"));
+    CHECK(a.at(2) == "0");
+}
+
+TEST_CASE("BinaryWriterLimit", "[Regression]") {
+    std::stringstream out;
+    const std::string oversized((1U << 26U) + 1U, 'x');
+    CHECK_THROWS_AS(codec::write_string(out, oversized), std::runtime_error);
+    CHECK(out.str().empty());
+}
+
+TEST_CASE("WriteFailureIsReported", "[Regression]") {
+    Array a;
+    a.push_back("value");
+    for (Format f : {Format::Binary, Format::Text}) {
+        std::stringstream bad;
+        bad.setstate(std::ios::badbit);
+        CHECK_THROWS_AS(a.save(bad, f), std::runtime_error);
+    #ifdef __linux__
+        CHECK_THROWS_AS(a.save_file("/dev/full", f), std::runtime_error);
+    #endif
+    }
+}
+
+TEST_CASE("StringBoundariesSurviveRoundtrip", "[Regression]") {
+    Array a;
+    for (const std::string& value : {std::string(""), std::string("a b"), std::string("a"), std::string("b"), std::string("x\0y", 3)}) {
+        a.push_back(value);
+    }
+    for (Format f : {Format::Binary, Format::Text}) {
+        Array loaded;
+        roundtrip(a, loaded, f);
+        CHECK(loaded.length() == a.length());
+        for (int i = 0; i < a.length(); ++i) {
+            CHECK(loaded.at(i) == a.at(i));
+        }
+    }
 }

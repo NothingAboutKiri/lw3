@@ -135,6 +135,46 @@ impl SinglyList {
         Some(self.release(tail))
     }
 
+    // Удалить узел после key
+    pub fn remove_after(&mut self, key: &str) -> Option<String> {
+        let mut current = self.head;
+        while let Some(i) = current {
+            if self.node(i).value == key {
+                let next = self.node(i).next?; // после key ничего нет
+                let after = self.node(next).next;
+                self.node_mut(i).next = after;
+                if self.tail == Some(next) {
+                    self.tail = Some(i);
+                }
+                return Some(self.release(next));
+            }
+            current = self.node(i).next;
+        }
+        None
+    }
+
+    // Удалить узел перед key
+    pub fn remove_before(&mut self, key: &str) -> Option<String> {
+        let head = self.head?;
+        if self.node(head).value == key {
+            return None; // перед головой ничего нет
+        }
+        let second = self.node(head).next?;
+        if self.node(second).value == key {
+            return self.pop_front();
+        }
+        let mut previous = head; // узел за два шага до key
+        while let Some(victim) = self.node(previous).next {
+            let after = self.node(victim).next?;
+            if self.node(after).value == key {
+                self.node_mut(previous).next = Some(after);
+                return Some(self.release(victim));
+            }
+            previous = victim;
+        }
+        None
+    }
+
     pub fn remove(&mut self, key: &str) -> bool {
         let Some(head) = self.head else {
             return false;
@@ -184,6 +224,11 @@ impl SinglyList {
     pub fn front(&self) -> Option<String> {
         let head = self.head?;
         Some(self.node(head).value.clone())
+    }
+
+    pub fn back(&self) -> Option<String> {
+        let tail = self.tail?;
+        Some(self.node(tail).value.clone())
     }
 
     pub fn values(&self) -> Vec<String> {

@@ -104,6 +104,48 @@ bool SinglyList::pop_back(string& removed) {
     return true;
 }
 
+bool SinglyList::remove_after(const string& key, string& removed) {
+    Node* current = head;
+    while (current != nullptr && current->value != key) {
+        current = current->next;
+    }
+    if (current == nullptr || current->next == nullptr) {
+        return false;   // key нет или после него ничего нет
+    }
+    Node* old = current->next;
+    removed = old->value;
+    current->next = old->next;
+    if (old == tail) {
+        tail = current;
+    }
+    delete old;
+    count--;
+    return true;
+}
+
+bool SinglyList::remove_before(const string& key, string& removed) {
+    if (head == nullptr || head->value == key) {
+        return false;   // список пуст или key в голове - перед ним ничего нет
+    }
+    if (head->next != nullptr && head->next->value == key) {
+        return pop_front(removed);   // перед key стоит голова
+    }
+    Node* previous = head;   // ищем узел, стоящий за два шага до key
+    while (previous->next != nullptr && previous->next->next != nullptr &&
+           previous->next->next->value != key) {
+        previous = previous->next;
+    }
+    if (previous->next == nullptr || previous->next->next == nullptr) {
+        return false;
+    }
+    Node* old = previous->next;
+    removed = old->value;
+    previous->next = old->next;
+    delete old;
+    count--;
+    return true;
+}
+
 bool SinglyList::remove(const string& key) {
     if (head == nullptr) {
         return false;
@@ -155,6 +197,14 @@ bool SinglyList::front(string& value) const {
         return false;
     }
     value = head->value;
+    return true;
+}
+
+bool SinglyList::back(string& value) const {
+    if (tail == nullptr) {
+        return false;
+    }
+    value = tail->value;
     return true;
 }
 

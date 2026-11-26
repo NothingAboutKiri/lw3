@@ -91,7 +91,7 @@ inline std::string describe(const Container& c) {
         return join(t->preorder());
     }
     if (const auto* s = dynamic_cast<const Sequence*>(&c)) {
-        return join(s->values());
+        return text_of(*s);
     }
     if (const auto* h = dynamic_cast<const HashTable*>(&c)) {
         return pairs(*h);

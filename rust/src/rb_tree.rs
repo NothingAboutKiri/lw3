@@ -566,9 +566,6 @@ impl RBTree {
             } else {
                 return Err(LoadError::Format("expected key(R) or key(B)".into()));
             };
-            if key.is_empty() {
-                return Err(LoadError::Format("expected key(R) or key(B)".into()));
-            }
             tree.attach(key, red)?;
         }
         if !tree.is_valid() {
@@ -660,7 +657,7 @@ mod tests {
     fn search_min_max_next_prev() {
         let empty = RBTree::default();
         assert_eq!((empty.min_key(), empty.max_key()), (None, None));
-        assert!(empty.bfs().is_empty());
+        assert_eq!(empty.bfs(), Vec::<String>::new());
         let t = lab1_tree();
         assert!(t.contains("25") && !t.contains("99"));
         assert_eq!((t.min_key(), t.max_key()), (Some("5"), Some("30")));

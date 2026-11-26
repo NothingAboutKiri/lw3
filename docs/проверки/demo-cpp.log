@@ -1,0 +1,45 @@
+Array (4): [10, 15, 20, 30]
+  binary -> data-cpp/Array.bin -> [10, 15, 20, 30]  OK
+  text   -> data-cpp/Array.json -> [10, 15, 20, 30]  OK
+SinglyList (3): [a, b, c]
+  binary -> data-cpp/SinglyList.bin -> [a, b, c]  OK
+  text   -> data-cpp/SinglyList.json -> [a, b, c]  OK
+DoublyList (3): [x, y, z]
+  binary -> data-cpp/DoublyList.bin -> [x, y, z]  OK
+  text   -> data-cpp/DoublyList.json -> [x, y, z]  OK
+Stack (3): [3, 2, 1]
+  binary -> data-cpp/Stack.bin -> [3, 2, 1]  OK
+  text   -> data-cpp/Stack.json -> [3, 2, 1]  OK
+Queue (3): [first, second, third]
+  binary -> data-cpp/Queue.bin -> [first, second, third]  OK
+  text   -> data-cpp/Queue.json -> [first, second, third]  OK
+RBTree (6): 20(B) 10(B) 5(R) 15(R) 30(B) 25(R)
+  binary -> data-cpp/RBTree.bin -> 20(B) 10(B) 5(R) 15(R) 30(B) 25(R)  OK
+  text   -> data-cpp/RBTree.json -> 20(B) 10(B) 5(R) 15(R) 30(B) 25(R)  OK
+ChainHashTable (3): {apple: 1, plum: 3, pear: 2}
+  binary -> data-cpp/ChainHashTable.bin -> {apple: 1, plum: 3, pear: 2}  OK
+  text   -> data-cpp/ChainHashTable.json -> {apple: 1, plum: 3, pear: 2}  OK
+OpenHashTable/linear (3): {pear: 2, plum: 3, apple: 1}
+  binary -> data-cpp/OpenHashTable_linear.bin -> {pear: 2, plum: 3, apple: 1}  OK
+  text   -> data-cpp/OpenHashTable_linear.json -> {pear: 2, plum: 3, apple: 1}  OK
+OpenHashTable/double (3): {pear: 2, plum: 3, apple: 1}
+  binary -> data-cpp/OpenHashTable_double.bin -> {pear: 2, plum: 3, apple: 1}  OK
+  text   -> data-cpp/OpenHashTable_double.json -> {pear: 2, plum: 3, apple: 1}  OK
+
+RBTree:
+20(B)
+|-- L: 10(B)
+|   |-- L: 5(R)
+|   `-- R: 15(R)
+`-- R: 30(B)
+    `-- L: 25(R)
+valid: yes
+
+SinglyList:
+  push_front a, push_back b d, insert_before d c, insert_after d e, e f -> [a, b, c, d, e, f]
+  pop_front -> a, pop_back -> f, remove_after c -> d, remove_before c -> b
+  push_back x, remove c -> [e, x]; get(0) -> e, front -> e, back -> x, contains x -> yes
+DoublyList:
+  push_front a, push_back b d, insert_before d c, insert_after d e, e f -> [a, b, c, d, e, f]
+  pop_front -> a, pop_back -> f, remove_after c -> d, remove_before c -> b
+  push_back x, remove c -> [e, x]; get(0) -> e, front -> e, back -> x, contains x -> yes

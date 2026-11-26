@@ -108,6 +108,26 @@ bool DoublyList::pop_back(string& removed) {
     return true;
 }
 
+bool DoublyList::remove_after(const string& key, string& removed) {
+    Node* current = find(key);
+    if (current == nullptr || current->next == nullptr) {
+        return false;   // key нет или он в хвосте
+    }
+    removed = current->next->value;
+    unlink(current->next);
+    return true;
+}
+
+bool DoublyList::remove_before(const string& key, string& removed) {
+    Node* current = find(key);
+    if (current == nullptr || current->prev == nullptr) {
+        return false;   // key нет или он в голове
+    }
+    removed = current->prev->value;
+    unlink(current->prev);
+    return true;
+}
+
 bool DoublyList::remove(const string& key) {
     Node* node = find(key);
     if (node == nullptr) {
@@ -131,6 +151,22 @@ bool DoublyList::get(int index, string& value) const {
 
 bool DoublyList::contains(const string& key) const {
     return find(key) != nullptr;
+}
+
+bool DoublyList::front(string& value) const {
+    if (head == nullptr) {
+        return false;
+    }
+    value = head->value;
+    return true;
+}
+
+bool DoublyList::back(string& value) const {
+    if (tail == nullptr) {
+        return false;
+    }
+    value = tail->value;
+    return true;
 }
 
 Array DoublyList::values() const {

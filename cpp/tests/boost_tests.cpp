@@ -2,6 +2,7 @@
 #include <boost/test/unit_test.hpp>
 #include <boost/test/data/test_case.hpp>
 #include <boost/test/data/monomorphic.hpp>
+#include "codec.hpp"
 #include <cstdio>
 #include <sstream>
 #include <stdexcept>
@@ -166,6 +167,37 @@ BOOST_AUTO_TEST_CASE(RemoveContainsGetClear) {
     BOOST_CHECK_EQUAL(join(l), "z");
 }
 
+BOOST_AUTO_TEST_CASE(RemoveBeforeAfterBack) {
+    SinglyList l;
+    std::string v;
+    BOOST_CHECK(!(l.remove_after("a", v)));
+    BOOST_CHECK(!(l.remove_before("a", v)));
+    BOOST_CHECK(!(l.back(v)));
+    for (const char* x : {"a", "b", "c", "d", "e"}) l.push_back(x);
+    BOOST_CHECK(l.back(v));
+    BOOST_CHECK_EQUAL(v, "e");
+    BOOST_CHECK(l.remove_after("b", v));
+    BOOST_CHECK_EQUAL(v, "c");
+    BOOST_CHECK(l.remove_after("d", v));
+    BOOST_CHECK_EQUAL(v, "e");
+    BOOST_CHECK(l.back(v));
+    BOOST_CHECK_EQUAL(v, "d");
+    BOOST_CHECK(!(l.remove_after("d", v)));
+    BOOST_CHECK(!(l.remove_after("zzz", v)));
+    BOOST_CHECK(l.remove_before("b", v));
+    BOOST_CHECK_EQUAL(v, "a");
+    BOOST_CHECK(!(l.remove_before("b", v)));
+    l.push_back("x");
+    l.push_back("y");
+    BOOST_CHECK(l.remove_before("y", v));
+    BOOST_CHECK_EQUAL(v, "x");
+    BOOST_CHECK(!(l.remove_before("zzz", v)));
+    BOOST_CHECK_EQUAL(join(l), "b d y");
+    BOOST_CHECK_EQUAL(l.length(), 3);
+    l.push_back("tail");
+    BOOST_CHECK_EQUAL(join(l), "b d y tail");
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_AUTO_TEST_SUITE(DoublyListTests)
@@ -238,6 +270,39 @@ BOOST_AUTO_TEST_CASE(Clear) {
     BOOST_CHECK_EQUAL(join(l), "");
     l.push_back("again");
     BOOST_CHECK_EQUAL(l.length(), 1);
+}
+
+BOOST_AUTO_TEST_CASE(RemoveBeforeAfterFrontBack) {
+    DoublyList l;
+    std::string v;
+    BOOST_CHECK(!(l.remove_after("a", v)));
+    BOOST_CHECK(!(l.remove_before("a", v)));
+    BOOST_CHECK(!(l.front(v)));
+    BOOST_CHECK(!(l.back(v)));
+    for (const char* x : {"a", "b", "c", "d", "e"}) l.push_back(x);
+    BOOST_CHECK(l.front(v));
+    BOOST_CHECK_EQUAL(v, "a");
+    BOOST_CHECK(l.back(v));
+    BOOST_CHECK_EQUAL(v, "e");
+    BOOST_CHECK(l.remove_after("b", v));
+    BOOST_CHECK_EQUAL(v, "c");
+    BOOST_CHECK(l.remove_before("b", v));
+    BOOST_CHECK_EQUAL(v, "a");
+    BOOST_CHECK(l.remove_after("d", v));
+    BOOST_CHECK_EQUAL(v, "e");
+    BOOST_CHECK(l.remove_before("d", v));
+    BOOST_CHECK_EQUAL(v, "b");
+    BOOST_CHECK(!(l.remove_before("d", v)));
+    BOOST_CHECK(!(l.remove_after("d", v)));
+    BOOST_CHECK(!(l.remove_after("zzz", v)));
+    BOOST_CHECK(!(l.remove_before("zzz", v)));
+    BOOST_CHECK_EQUAL(join(l), "d");
+    l.push_front("first");
+    l.push_back("last");
+    BOOST_CHECK(l.front(v));
+    BOOST_CHECK_EQUAL(v, "first");
+    BOOST_CHECK(l.back(v));
+    BOOST_CHECK_EQUAL(v, "last");
 }
 
 BOOST_AUTO_TEST_SUITE_END()
@@ -659,6 +724,88 @@ BOOST_AUTO_TEST_CASE(RejectsBadBinary) {
     ChainHashTable h;
     std::stringstream odd("{\"ChainHashTable\": [\"key\"]}");
     BOOST_CHECK_THROW(h.load(odd, Format::Text), std::runtime_error);
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+BOOST_AUTO_TEST_SUITE(RegressionTests)
+
+BOOST_DATA_TEST_CASE(TruncatedHashPreservesContent, boost::unit_test::data::make(table_kinds()), param) {
+    auto source = param.make();
+    source->put("new", "value");
+    std::stringstream encoded;
+    source->save_binary(encoded);
+    const std::string bytes = encoded.str();
+    for (std::size_t cut = 0; cut < bytes.size(); ++cut) {
+        auto target = param.make();
+        target->put("old", "kept");
+        std::stringstream broken(bytes.substr(0, cut));
+        BOOST_CHECK_THROW(target->load_binary(broken), std::runtime_error);
+        BOOST_CHECK_EQUAL(target->length(), 1);
+        BOOST_CHECK_EQUAL(target->get("old").value_or("missing"), "kept");
+    }
+}
+
+BOOST_AUTO_TEST_CASE(EmptyTreeKeyRoundtrip) {
+    RBTree tree;
+    BOOST_CHECK(tree.insert(""));
+    tree.insert("with space");
+    for (Format f : {Format::Binary, Format::Text}) {
+        RBTree loaded;
+        roundtrip(tree, loaded, f);
+        BOOST_CHECK(loaded.is_valid());
+        BOOST_CHECK_EQUAL(text_of(tree), text_of(loaded));
+    }
+}
+
+BOOST_AUTO_TEST_CASE(StrictJsonGrammarAndUnicode) {
+    Array a;
+    for (const std::string& token : {"garbage", "NaN", "+1", "01", "1.", "1e", "--1"}) {
+        std::stringstream bad("{\"Array\": [" + token + "]}");
+        BOOST_CHECK_THROW(a.load_text(bad), std::runtime_error);
+    }
+    std::stringstream control("{\"Array\": [\"a\nb\"]}");
+    BOOST_CHECK_THROW(a.load_text(control), std::runtime_error);
+    std::stringstream good("{\"Array\": [\"\\ud83d\\ude00\", -1.2e+3, 0]}");
+    a.load_text(good);
+    BOOST_CHECK_EQUAL(a.at(0), "\xF0\x9F\x98\x80");
+    BOOST_CHECK_EQUAL(a.at(1), "-1.2e+3");
+    BOOST_CHECK_EQUAL(a.at(2), "0");
+}
+
+BOOST_AUTO_TEST_CASE(BinaryWriterLimit) {
+    std::stringstream out;
+    const std::string oversized((1U << 26U) + 1U, 'x');
+    BOOST_CHECK_THROW(codec::write_string(out, oversized), std::runtime_error);
+    BOOST_CHECK(out.str().empty());
+}
+
+BOOST_AUTO_TEST_CASE(WriteFailureIsReported) {
+    Array a;
+    a.push_back("value");
+    for (Format f : {Format::Binary, Format::Text}) {
+        std::stringstream bad;
+        bad.setstate(std::ios::badbit);
+        BOOST_CHECK_THROW(a.save(bad, f), std::runtime_error);
+    #ifdef __linux__
+        BOOST_CHECK_THROW(a.save_file("/dev/full", f), std::runtime_error);
+    #endif
+    }
+}
+
+BOOST_AUTO_TEST_CASE(StringBoundariesSurviveRoundtrip) {
+    Array a;
+    for (const std::string& value : {std::string(""), std::string("a b"), std::string("a"), std::string("b"), std::string("x\0y", 3)}) {
+        a.push_back(value);
+    }
+    for (Format f : {Format::Binary, Format::Text}) {
+        Array loaded;
+        roundtrip(a, loaded, f);
+        BOOST_CHECK_EQUAL(loaded.length(), a.length());
+        for (int i = 0; i < a.length(); ++i) {
+            BOOST_CHECK_EQUAL(loaded.at(i), a.at(i));
+        }
+    }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

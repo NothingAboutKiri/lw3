@@ -38,7 +38,7 @@ objects=()
 while IFS= read -r -d '' executable; do
     objects+=(-object "$executable")
 done < <(find "$CARGO_TARGET_DIR/debug/deps" -maxdepth 1 -type f -executable \
-    \( -name 'lab3-*' -o -name 'serialization-*' -o -name 'structures-*' \) -print0)
+    \( -name 'lab3-*' -o -name 'serialization-*' -o -name 'structures-*' -o -name 'regressions-*' \) -print0)
 if (( ${#objects[@]} == 0 )); then
     echo 'Не найдены исполняемые файлы тестов.' >&2
     exit 1

@@ -1,0 +1,28 @@
+------------------------------------------------------------------------------
+                           GCC Code Coverage Report
+Directory: .
+------------------------------------------------------------------------------
+File                                       Lines    Exec  Cover   Missing
+------------------------------------------------------------------------------
+include/array.hpp                              3       3   100%
+include/container.hpp                          1       1   100%
+include/doubly_list.hpp                        3       3   100%
+include/hash_table.hpp                         8       8   100%
+include/queue.hpp                              4       4   100%
+include/rb_tree.hpp                            6       5    83%   79
+include/serializable.hpp                       3       3   100%
+include/singly_list.hpp                        3       3   100%
+include/stack.hpp                              4       4   100%
+src/array.cpp                                 83      82    98%   77
+src/codec.cpp                                205     199    97%   50,109,177,190,212,275
+src/doubly_list.cpp                          128     127    99%   178
+src/hash_table.cpp                           299     297    99%   322,373
+src/queue.cpp                                  9       9   100%
+src/rb_tree.cpp                              418     406    97%   42,403,409,415,438,453,457,490,493,496,499,502
+src/sequence.cpp                              24      24   100%
+src/serializable.cpp                          26      26   100%
+src/singly_list.cpp                          157     155    98%   180,217
+src/stack.cpp                                  9       9   100%
+------------------------------------------------------------------------------
+TOTAL                                       1393    1368    98%
+------------------------------------------------------------------------------

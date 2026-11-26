@@ -134,3 +134,61 @@ fn tree_values_are_sorted_keys() {
     assert_eq!(join(&t), "-5 2 10 99 abc");
     assert_eq!(t.keys(), t.values());
 }
+
+#[test]
+fn singly_list_remove_before_after() {
+    let mut l = SinglyList::new();
+    assert_eq!(
+        (l.remove_after("a"), l.remove_before("a"), l.back()),
+        (None, None, None)
+    );
+    for v in ["a", "b", "c", "d", "e"] {
+        l.push_back(v);
+    }
+    assert_eq!(l.back().as_deref(), Some("e"));
+    assert_eq!(l.remove_after("b").as_deref(), Some("c"));
+    assert_eq!(l.remove_after("d").as_deref(), Some("e"));
+    assert_eq!(l.back().as_deref(), Some("d"));
+    assert_eq!(l.remove_after("d"), None);
+    assert_eq!(l.remove_after("zzz"), None);
+    assert_eq!(l.remove_before("b").as_deref(), Some("a"));
+    assert_eq!(l.remove_before("b"), None);
+    l.push_back("x");
+    l.push_back("y");
+    assert_eq!(l.remove_before("y").as_deref(), Some("x"));
+    assert_eq!(l.remove_before("zzz"), None);
+    assert_eq!(join(&l), "b d y");
+    assert_eq!(l.length(), 3);
+    l.push_back("tail");
+    assert_eq!(join(&l), "b d y tail");
+}
+
+#[test]
+fn doubly_list_remove_before_after() {
+    let mut l = DoublyList::new();
+    assert_eq!((l.remove_after("a"), l.remove_before("a")), (None, None));
+    assert_eq!((l.front(), l.back()), (None, None));
+    for v in ["a", "b", "c", "d", "e"] {
+        l.push_back(v);
+    }
+    assert_eq!(
+        (l.front().as_deref(), l.back().as_deref()),
+        (Some("a"), Some("e"))
+    );
+    assert_eq!(l.remove_after("b").as_deref(), Some("c"));
+    assert_eq!(l.remove_before("b").as_deref(), Some("a"));
+    assert_eq!(l.remove_after("d").as_deref(), Some("e"));
+    assert_eq!(l.remove_before("d").as_deref(), Some("b"));
+    assert_eq!((l.remove_before("d"), l.remove_after("d")), (None, None));
+    assert_eq!(
+        (l.remove_before("zzz"), l.remove_after("zzz")),
+        (None, None)
+    );
+    assert_eq!(join(&l), "d");
+    l.push_front("first");
+    l.push_back("last");
+    assert_eq!(
+        (l.front().as_deref(), l.back().as_deref()),
+        (Some("first"), Some("last"))
+    );
+}

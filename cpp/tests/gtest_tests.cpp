@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include "codec.hpp"
 #include <cstdio>
 #include <sstream>
 #include <stdexcept>
@@ -157,6 +158,37 @@ TEST(SinglyListTests, RemoveContainsGetClear) {
     EXPECT_EQ(join(l), "z");
 }
 
+TEST(SinglyListTests, RemoveBeforeAfterBack) {
+    SinglyList l;
+    std::string v;
+    EXPECT_FALSE(l.remove_after("a", v));
+    EXPECT_FALSE(l.remove_before("a", v));
+    EXPECT_FALSE(l.back(v));
+    for (const char* x : {"a", "b", "c", "d", "e"}) l.push_back(x);
+    EXPECT_TRUE(l.back(v));
+    EXPECT_EQ(v, "e");
+    EXPECT_TRUE(l.remove_after("b", v));
+    EXPECT_EQ(v, "c");
+    EXPECT_TRUE(l.remove_after("d", v));
+    EXPECT_EQ(v, "e");
+    EXPECT_TRUE(l.back(v));
+    EXPECT_EQ(v, "d");
+    EXPECT_FALSE(l.remove_after("d", v));
+    EXPECT_FALSE(l.remove_after("zzz", v));
+    EXPECT_TRUE(l.remove_before("b", v));
+    EXPECT_EQ(v, "a");
+    EXPECT_FALSE(l.remove_before("b", v));
+    l.push_back("x");
+    l.push_back("y");
+    EXPECT_TRUE(l.remove_before("y", v));
+    EXPECT_EQ(v, "x");
+    EXPECT_FALSE(l.remove_before("zzz", v));
+    EXPECT_EQ(join(l), "b d y");
+    EXPECT_EQ(l.length(), 3);
+    l.push_back("tail");
+    EXPECT_EQ(join(l), "b d y tail");
+}
+
 TEST(DoublyListTests, PushAndValues) {
     DoublyList l;
     l.push_back("b");
@@ -225,6 +257,39 @@ TEST(DoublyListTests, Clear) {
     EXPECT_EQ(join(l), "");
     l.push_back("again");
     EXPECT_EQ(l.length(), 1);
+}
+
+TEST(DoublyListTests, RemoveBeforeAfterFrontBack) {
+    DoublyList l;
+    std::string v;
+    EXPECT_FALSE(l.remove_after("a", v));
+    EXPECT_FALSE(l.remove_before("a", v));
+    EXPECT_FALSE(l.front(v));
+    EXPECT_FALSE(l.back(v));
+    for (const char* x : {"a", "b", "c", "d", "e"}) l.push_back(x);
+    EXPECT_TRUE(l.front(v));
+    EXPECT_EQ(v, "a");
+    EXPECT_TRUE(l.back(v));
+    EXPECT_EQ(v, "e");
+    EXPECT_TRUE(l.remove_after("b", v));
+    EXPECT_EQ(v, "c");
+    EXPECT_TRUE(l.remove_before("b", v));
+    EXPECT_EQ(v, "a");
+    EXPECT_TRUE(l.remove_after("d", v));
+    EXPECT_EQ(v, "e");
+    EXPECT_TRUE(l.remove_before("d", v));
+    EXPECT_EQ(v, "b");
+    EXPECT_FALSE(l.remove_before("d", v));
+    EXPECT_FALSE(l.remove_after("d", v));
+    EXPECT_FALSE(l.remove_after("zzz", v));
+    EXPECT_FALSE(l.remove_before("zzz", v));
+    EXPECT_EQ(join(l), "d");
+    l.push_front("first");
+    l.push_back("last");
+    EXPECT_TRUE(l.front(v));
+    EXPECT_EQ(v, "first");
+    EXPECT_TRUE(l.back(v));
+    EXPECT_EQ(v, "last");
 }
 
 TEST(StackQueueTests, StackIsLifo) {
@@ -660,4 +725,87 @@ TEST(SerializationTests, RejectsBadBinary) {
     ChainHashTable h;
     std::stringstream odd("{\"ChainHashTable\": [\"key\"]}");
     EXPECT_THROW(h.load(odd, Format::Text), std::runtime_error);
+}
+
+class RegressionTests_TruncatedHashPreservesContent : public ::testing::TestWithParam<TableKind> {};
+
+TEST_P(RegressionTests_TruncatedHashPreservesContent, Run) {
+    const TableKind& param = GetParam();
+    auto source = param.make();
+    source->put("new", "value");
+    std::stringstream encoded;
+    source->save_binary(encoded);
+    const std::string bytes = encoded.str();
+    for (std::size_t cut = 0; cut < bytes.size(); ++cut) {
+        auto target = param.make();
+        target->put("old", "kept");
+        std::stringstream broken(bytes.substr(0, cut));
+        EXPECT_THROW(target->load_binary(broken), std::runtime_error);
+        EXPECT_EQ(target->length(), 1);
+        EXPECT_EQ(target->get("old").value_or("missing"), "kept");
+    }
+}
+
+INSTANTIATE_TEST_SUITE_P(RegressionTests, RegressionTests_TruncatedHashPreservesContent, ::testing::ValuesIn(table_kinds()));
+
+TEST(RegressionTests, EmptyTreeKeyRoundtrip) {
+    RBTree tree;
+    EXPECT_TRUE(tree.insert(""));
+    tree.insert("with space");
+    for (Format f : {Format::Binary, Format::Text}) {
+        RBTree loaded;
+        roundtrip(tree, loaded, f);
+        EXPECT_TRUE(loaded.is_valid());
+        EXPECT_EQ(text_of(tree), text_of(loaded));
+    }
+}
+
+TEST(RegressionTests, StrictJsonGrammarAndUnicode) {
+    Array a;
+    for (const std::string& token : {"garbage", "NaN", "+1", "01", "1.", "1e", "--1"}) {
+        std::stringstream bad("{\"Array\": [" + token + "]}");
+        EXPECT_THROW(a.load_text(bad), std::runtime_error);
+    }
+    std::stringstream control("{\"Array\": [\"a\nb\"]}");
+    EXPECT_THROW(a.load_text(control), std::runtime_error);
+    std::stringstream good("{\"Array\": [\"\\ud83d\\ude00\", -1.2e+3, 0]}");
+    a.load_text(good);
+    EXPECT_EQ(a.at(0), "\xF0\x9F\x98\x80");
+    EXPECT_EQ(a.at(1), "-1.2e+3");
+    EXPECT_EQ(a.at(2), "0");
+}
+
+TEST(RegressionTests, BinaryWriterLimit) {
+    std::stringstream out;
+    const std::string oversized((1U << 26U) + 1U, 'x');
+    EXPECT_THROW(codec::write_string(out, oversized), std::runtime_error);
+    EXPECT_TRUE(out.str().empty());
+}
+
+TEST(RegressionTests, WriteFailureIsReported) {
+    Array a;
+    a.push_back("value");
+    for (Format f : {Format::Binary, Format::Text}) {
+        std::stringstream bad;
+        bad.setstate(std::ios::badbit);
+        EXPECT_THROW(a.save(bad, f), std::runtime_error);
+    #ifdef __linux__
+        EXPECT_THROW(a.save_file("/dev/full", f), std::runtime_error);
+    #endif
+    }
+}
+
+TEST(RegressionTests, StringBoundariesSurviveRoundtrip) {
+    Array a;
+    for (const std::string& value : {std::string(""), std::string("a b"), std::string("a"), std::string("b"), std::string("x\0y", 3)}) {
+        a.push_back(value);
+    }
+    for (Format f : {Format::Binary, Format::Text}) {
+        Array loaded;
+        roundtrip(a, loaded, f);
+        EXPECT_EQ(loaded.length(), a.length());
+        for (int i = 0; i < a.length(); ++i) {
+            EXPECT_EQ(loaded.at(i), a.at(i));
+        }
+    }
 }

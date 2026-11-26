@@ -29,10 +29,13 @@ public:
     bool insert_before(const string& key, const string& value); // перед key
     bool pop_front(string& removed);   // из головы
     bool pop_back(string& removed);   // из хвоста
+    bool remove_after(const string& key, string& removed);    // удалить узел после key
+    bool remove_before(const string& key, string& removed);   // удалить узел перед key
     bool remove(const string& key);   // по значению
     bool get(int index, string& value) const;   // по индексу
     [[nodiscard]] bool contains(const string& key) const;   // поиск
     bool front(string& value) const;   // первый элемент
+    bool back(string& value) const;    // последний элемент
     [[nodiscard]] Array values() const override;   // от головы к хвосту
 
     // ---------- ЛР №3: методы иерархии Container / Sequence ----------

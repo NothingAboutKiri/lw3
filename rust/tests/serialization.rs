@@ -47,7 +47,7 @@ fn check_roundtrip<T: Container>(
 }
 
 fn show_seq<T: Sequence>(s: &T) -> String {
-    s.values().join(" ")
+    format!("{:?}", s.values())
 }
 
 fn show_table<T: HashTable>(t: &T) -> String {
@@ -215,7 +215,7 @@ fn rejects_bad_tree() {
     for bad in [
         "{\"RBTree\": [\"5(X)\"]}",
         "{\"RBTree\": [\"5\"]}",
-        "{\"RBTree\": [\"(B)\"]}",
+        "{\"RBTree\": [\"(B\"]}",
         "{\"RBTree\": [\"5(R)\"]}",
         "{\"RBTree\": [\"5(B)\", \"5(R)\"]}",
         "{\"RBTree\": [\"5(B)\", \"3(B)\"]}",

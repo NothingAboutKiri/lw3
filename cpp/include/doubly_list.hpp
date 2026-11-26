@@ -33,9 +33,13 @@ public:
     bool insert_before(const string& key, const string& value);
     bool pop_front(string& removed);
     bool pop_back(string& removed);
+    bool remove_after(const string& key, string& removed);    // удалить узел после key
+    bool remove_before(const string& key, string& removed);   // удалить узел перед key
     bool remove(const string& key);
     bool get(int index, string& value) const;
     [[nodiscard]] bool contains(const string& key) const;
+    bool front(string& value) const;   // первый элемент
+    bool back(string& value) const;    // последний элемент
     [[nodiscard]] Array values() const override;
 
     // ---------- ЛР №3: методы иерархии Container / Sequence ----------

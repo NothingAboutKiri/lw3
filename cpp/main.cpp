@@ -72,6 +72,40 @@ std::string file_name(const std::string& type) {
     return name;
 }
 
+std::string show(bool ok, const std::string& value) {
+    return ok ? value : std::string("(нет)");
+}
+
+// Все операции списков: 4 способа добавления, 4 способа удаления, удаление по значению, чтение и поиск
+template <typename List>
+void demo_list(List& l, const std::string& name) {
+    std::string v;
+    std::cout << name << ":\n";
+    l.push_back("b");
+    l.push_front("a");
+    l.push_back("d");
+    l.insert_before("d", "c");
+    l.insert_after("d", "e");
+    l.insert_after("e", "f");
+    std::cout << "  push_front a, push_back b d, insert_before d c, insert_after d e, e f -> " << dump(l) << '\n';
+    bool ok = l.pop_front(v);
+    std::cout << "  pop_front -> " << show(ok, v);
+    ok = l.pop_back(v);
+    std::cout << ", pop_back -> " << show(ok, v);
+    ok = l.remove_after("c", v);
+    std::cout << ", remove_after c -> " << show(ok, v);
+    ok = l.remove_before("c", v);
+    std::cout << ", remove_before c -> " << show(ok, v) << '\n';
+    l.push_back("x");
+    l.remove("c");
+    ok = l.get(0, v);
+    std::cout << "  push_back x, remove c -> " << dump(l) << "; get(0) -> " << show(ok, v);
+    ok = l.front(v);
+    std::cout << ", front -> " << show(ok, v);
+    ok = l.back(v);
+    std::cout << ", back -> " << show(ok, v) << ", contains x -> " << (l.contains("x") ? "yes" : "no") << '\n';
+}
+
 }
 
 int main(int argc, char* argv[]) {
@@ -132,6 +166,10 @@ int main(int argc, char* argv[]) {
         }
     }
     const auto* t = dynamic_cast<const RBTree*>(all[5].get());
-    std::cout << "\nRBTree:\n" << t->diagram() << "valid: " << (t->is_valid() ? "yes" : "no") << '\n';
+    std::cout << "\nRBTree:\n" << t->diagram() << "valid: " << (t->is_valid() ? "yes" : "no") << "\n\n";
+    SinglyList sl;
+    demo_list(sl, "SinglyList");
+    DoublyList dl;
+    demo_list(dl, "DoublyList");
     return 0;
 }

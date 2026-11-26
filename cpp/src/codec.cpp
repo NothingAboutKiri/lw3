@@ -2,6 +2,7 @@
 #include <array>
 #include <istream>
 #include <map>
+#include <regex>
 #include <ostream>
 #include <sstream>
 #include <stdexcept>
@@ -22,6 +23,9 @@ void write_u32(std::ostream& out, std::uint32_t value) {
         bytes.at(i) = static_cast<char>((value >> (8 * i)) & 0xFFU);
     }
     out.write(bytes.data(), bytes.size());
+    if (!out) {
+        throw std::runtime_error("cannot write binary data");
+    }
 }
 
 std::uint32_t read_u32(std::istream& in) {
@@ -37,8 +41,14 @@ std::uint32_t read_u32(std::istream& in) {
 }
 
 void write_string(std::ostream& out, const std::string& value) {
+    if (value.size() > MAX_STRING) {
+        throw std::runtime_error("string is too long");
+    }
     write_u32(out, static_cast<std::uint32_t>(value.size()));
     out.write(value.data(), static_cast<std::streamsize>(value.size()));
+    if (!out) {
+        throw std::runtime_error("cannot write binary data");
+    }
 }
 
 std::string read_string(std::istream& in) {
@@ -134,11 +144,30 @@ void AddUtf8(string& out, int code) {
     } else if (code < 0x800) {
         out += (char)(0xC0 | (code >> 6));
         out += (char)(0x80 | (code & 0x3F));
-    } else {
+    } else if (code < 0x10000) {
         out += (char)(0xE0 | (code >> 12));
         out += (char)(0x80 | ((code >> 6) & 0x3F));
         out += (char)(0x80 | (code & 0x3F));
+    } else {
+        out += (char)(0xF0 | (code >> 18));
+        out += (char)(0x80 | ((code >> 12) & 0x3F));
+        out += (char)(0x80 | ((code >> 6) & 0x3F));
+        out += (char)(0x80 | (code & 0x3F));
     }
+}
+
+bool ReadHex4(const string& text, int& pos, int& code) {
+    if (pos + 4 > (int)text.size()) return false;
+    code = 0;
+    for (int i = 0; i < 4; i++) {
+        const char h = text[pos++];
+        code *= 16;
+        if (h >= '0' && h <= '9') code += h - '0';
+        else if (h >= 'a' && h <= 'f') code += h - 'a' + 10;
+        else if (h >= 'A' && h <= 'F') code += h - 'A' + 10;
+        else return false;
+    }
+    return true;
 }
 
 // Строка в кавычках с escape-последовательностями
@@ -152,6 +181,7 @@ bool ReadString(const string& text, int& pos, string& out) {
         if (c == '"') {
             return true;
         }
+        if (static_cast<unsigned char>(c) < 0x20) return false;
         if (c != '\\') {
             out += c;
             continue;
@@ -170,20 +200,16 @@ bool ReadString(const string& text, int& pos, string& out) {
             case 'b': out += '\b'; break;
             case 'f': out += '\f'; break;
             case 'u': {
-                if (pos + 4 > (int)text.size()) {
-                    return false;
-                }
                 int code = 0;
-                for (int i = 0; i < 4; i++) {
-                    const char h = text[pos++];
-                    code *= 16;
-                    if (h >= '0' && h <= '9') code += h - '0';
-                    else if (h >= 'a' && h <= 'f') code += h - 'a' + 10;
-                    else if (h >= 'A' && h <= 'F') code += h - 'A' + 10;
-                    else return false;
-                }
-                if (code >= 0xD800 && code <= 0xDFFF) {
-                    return false;   // половинки суррогатных пар не поддерживаются
+                if (!ReadHex4(text, pos, code)) return false;
+                if (code >= 0xD800 && code <= 0xDBFF) {
+                    if (pos + 2 > (int)text.size() || text[pos] != '\\' || text[pos + 1] != 'u') return false;
+                    pos += 2;
+                    int low = 0;
+                    if (!ReadHex4(text, pos, low) || low < 0xDC00 || low > 0xDFFF) return false;
+                    code = 0x10000 + (code - 0xD800) * 0x400 + low - 0xDC00;
+                } else if (code >= 0xDC00 && code <= 0xDFFF) {
+                    return false;
                 }
                 AddUtf8(out, code);
                 break;
@@ -206,7 +232,8 @@ bool ReadValue(const string& text, int& pos, string& out) {
            text[pos] != ' ' && text[pos] != '\n' && text[pos] != '\r' && text[pos] != '\t') {
         out += text[pos++];
     }
-    return !out.empty();
+    static const regex number(R"(-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?)");
+    return regex_match(out, number);
 }
 
 // Разобрать весь файл; при ошибке возвращает false и ничего не добавляет
@@ -259,6 +286,9 @@ void write_json(ostream& out, const string& type, const Array& values) {
     bool first = true;
     WriteItem(out, first, type, values);
     out << "\n}\n";
+    if (!out) {
+        throw runtime_error("cannot write JSON data");
+    }
 }
 
 Array read_json(istream& in, const string& type) {

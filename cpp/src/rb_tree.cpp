@@ -550,7 +550,7 @@ void RBTree::load_labels(const Array& labels) {
     RBTree loaded;   // при ошибке временное дерево удалится, а текущее не изменится
     for (int i = 0; i < labels.length(); i++) {
         const string label = labels.at(i);
-        if (label.size() < 4 || label[label.size() - 3] != '(' || label.back() != ')' ||
+        if (label.size() < 3 || label[label.size() - 3] != '(' || label.back() != ')' ||
             (label[label.size() - 2] != 'R' && label[label.size() - 2] != 'B')) {
             throw runtime_error("expected key(R) or key(B)");
         }

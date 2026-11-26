@@ -1,0 +1,26 @@
+[1/11] Processing file /mnt/c/Users/schet/AppData/Local/Temp/lr3_repair_20261126/source/lw3/cpp/src/array.cpp.
+15198 warnings generated.
+[2/11] Processing file /mnt/c/Users/schet/AppData/Local/Temp/lr3_repair_20261126/source/lw3/cpp/src/codec.cpp.
+44281 warnings generated.
+[3/11] Processing file /mnt/c/Users/schet/AppData/Local/Temp/lr3_repair_20261126/source/lw3/cpp/src/doubly_list.cpp.
+55942 warnings generated.
+[4/11] Processing file /mnt/c/Users/schet/AppData/Local/Temp/lr3_repair_20261126/source/lw3/cpp/src/hash_table.cpp.
+78790 warnings generated.
+[5/11] Processing file /mnt/c/Users/schet/AppData/Local/Temp/lr3_repair_20261126/source/lw3/cpp/src/queue.cpp.
+90445 warnings generated.
+[6/11] Processing file /mnt/c/Users/schet/AppData/Local/Temp/lr3_repair_20261126/source/lw3/cpp/src/rb_tree.cpp.
+105748 warnings generated.
+[7/11] Processing file /mnt/c/Users/schet/AppData/Local/Temp/lr3_repair_20261126/source/lw3/cpp/src/sequence.cpp.
+121040 warnings generated.
+[8/11] Processing file /mnt/c/Users/schet/AppData/Local/Temp/lr3_repair_20261126/source/lw3/cpp/src/serializable.cpp.
+137260 warnings generated.
+[9/11] Processing file /mnt/c/Users/schet/AppData/Local/Temp/lr3_repair_20261126/source/lw3/cpp/src/singly_list.cpp.
+148921 warnings generated.
+[10/11] Processing file /mnt/c/Users/schet/AppData/Local/Temp/lr3_repair_20261126/source/lw3/cpp/src/stack.cpp.
+160576 warnings generated.
+[11/11] Processing file /mnt/c/Users/schet/AppData/Local/Temp/lr3_repair_20261126/source/lw3/cpp/main.cpp.
+190036 warnings generated.
+Suppressed 190040 warnings (190036 in non-user code, 4 NOLINT).
+Use -header-filter=.* to display errors from all non-system headers. Use -system-headers to display errors from system headers as well.
+
+clang-tidy exit status: 0

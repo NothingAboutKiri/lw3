@@ -1,0 +1,26 @@
+[  9%] Building CXX object CMakeFiles/lab3_core.dir/src/codec.cpp.o
+[  9%] Building CXX object CMakeFiles/lab3_core.dir/src/sequence.cpp.o
+[ 14%] Building CXX object CMakeFiles/lab3_core.dir/src/array.cpp.o
+[ 19%] Building CXX object CMakeFiles/lab3_core.dir/src/singly_list.cpp.o
+[ 23%] Building CXX object CMakeFiles/lab3_core.dir/src/doubly_list.cpp.o
+[ 28%] Building CXX object CMakeFiles/lab3_core.dir/src/stack.cpp.o
+[ 33%] Building CXX object CMakeFiles/lab3_core.dir/src/queue.cpp.o
+[ 38%] Building CXX object CMakeFiles/lab3_core.dir/src/rb_tree.cpp.o
+[ 42%] Building CXX object CMakeFiles/lab3_core.dir/src/hash_table.cpp.o
+[ 47%] Linking CXX static library liblab3_core.a
+[ 52%] Built target lab3_core
+[ 57%] Building CXX object CMakeFiles/lab3_demo.dir/main.cpp.o
+[ 61%] Building CXX object CMakeFiles/tests_gtest.dir/tests/gtest_tests.cpp.o
+[ 66%] Building CXX object CMakeFiles/tests_catch2.dir/tests/catch2_tests.cpp.o
+[ 71%] Building CXX object CMakeFiles/tests_boost.dir/tests/boost_tests.cpp.o
+[ 76%] Linking CXX executable lab3_demo
+[ 76%] Built target lab3_demo
+[ 80%] Building CXX object CMakeFiles/bench.dir/benchmarks.cpp.o
+[ 85%] Linking CXX executable bench
+[ 85%] Built target bench
+[ 90%] Linking CXX executable tests_catch2
+[ 90%] Built target tests_catch2
+[ 95%] Linking CXX executable tests_gtest
+[ 95%] Built target tests_gtest
+[100%] Linking CXX executable tests_boost
+[100%] Built target tests_boost

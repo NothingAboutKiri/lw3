@@ -1,4 +1,6 @@
 #include "array.hpp"
+#include <memory>
+#include <utility>
 
 using namespace std;
 
@@ -9,23 +11,21 @@ Array::~Array() {
 }
 
 Array::Array(const Array& other)
-    : data(new string[other.capacity]), size(other.size), capacity(other.capacity) {
+    : size(other.size), capacity(other.capacity) {
+    // NOLINTNEXTLINE(cppcoreguidelines-avoid-c-arrays,modernize-avoid-c-arrays) -- temporary owner of the lab dynamic array
+    auto copy = std::make_unique<string[]>(capacity);
     for (int i = 0; i < size; i++) {
-        data[i] = other.data[i];
+        copy[i] = other.data[i];
     }
+    data = copy.release();
 }
 
 Array& Array::operator=(const Array& other) {
     if (this == &other) {
         return *this;
     }
-    delete[] data;
-    capacity = other.capacity;
-    size = other.size;
-    data = new string[capacity];
-    for (int i = 0; i < size; i++) {
-        data[i] = other.data[i];
-    }
+    Array copy(other);
+    *this = std::move(copy);
     return *this;
 }
 
@@ -51,12 +51,13 @@ Array& Array::operator=(Array&& other) noexcept {
 
 void Array::resize() {
     const int newCapacity = capacity > 0 ? capacity * 2 : 4;   // после переноса буфера нет
-    auto* newData = new string[newCapacity];
+    // NOLINTNEXTLINE(cppcoreguidelines-avoid-c-arrays,modernize-avoid-c-arrays) -- temporary owner of the lab dynamic array
+    auto newData = std::make_unique<string[]>(newCapacity);
     for (int i = 0; i < size; i++) {
         newData[i] = data[i];
     }
     delete[] data;
-    data = newData;
+    data = newData.release();
     capacity = newCapacity;
 }
 
